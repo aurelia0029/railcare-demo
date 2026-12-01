@@ -1,0 +1,1037 @@
+<!doctype html><html lang="zh-Hant-TW"><meta charset="utf-8">
+<title>RailCare 自在行</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0057FF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one-screen phone app. Fixed top bar, scrolling view, assistant bar + 4-tab nav at bottom. Max 480px column on desktop. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --surface-2:#EAEEF4; --ink:#0B1424; --muted:#526075; --line:#D6DDE7;
+  --accent:#0057FF; --accent-ink:#FFFFFF; --accent-soft:#E3ECFF;
+  --ok:#08744A; --ok-soft:#DCF2E7; --warn:#A63E07; --warn-soft:#FDEADB;
+  --danger:#C3132C; --danger-ink:#FFFFFF; --danger-soft:#FCE3E6;
+  --tra:#1B4FA0; --hsr:#C04E08; --mrt:#0B7F76; --leg-ink:#FFFFFF;
+  --ar-bg:#0A0F18; --ar-ink:#F2F6FC; --ar-glow:#4D8DFF;
+  --font:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;
+  --display:'Space Grotesk','Noto Sans TC',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --r:18px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#070B12; --surface:#101725; --surface-2:#18212F; --ink:#EDF2F9; --muted:#9AA6B8; --line:#243045;
+  --accent:#5592FF; --accent-ink:#04101F; --accent-soft:#12223D;
+  --ok:#43D695; --ok-soft:#0C2A1D; --warn:#FF9F63; --warn-soft:#2E1A0D;
+  --danger:#FF6176; --danger-ink:#1A0408; --danger-soft:#34121A;
+  --tra:#76A3EE; --hsr:#FF9149; --mrt:#33C8B9; --leg-ink:#04101F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#070B12; --surface:#101725; --surface-2:#18212F; --ink:#EDF2F9; --muted:#9AA6B8; --line:#243045;
+  --accent:#5592FF; --accent-ink:#04101F; --accent-soft:#12223D;
+  --ok:#43D695; --ok-soft:#0C2A1D; --warn:#FF9F63; --warn-soft:#2E1A0D;
+  --danger:#FF6176; --danger-ink:#1A0408; --danger-soft:#34121A;
+  --tra:#76A3EE; --hsr:#FF9149; --mrt:#33C8B9; --leg-ink:#04101F; color-scheme:dark}
+
+html{height:100%;box-sizing:border-box;font-size:16px;-webkit-text-size-adjust:100%}
+html.xl{font-size:19px}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1,h2{text-wrap:balance}
+svg.i{width:1.35em;height:1.35em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.fine{font-size:.78rem;color:var(--muted)}
+
+#app{max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column;position:relative;background:var(--bg)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* top bar */
+.top{flex:none;display:flex;align-items:center;justify-content:space-between;padding-block:10px;border-bottom:1px solid var(--line);background:var(--surface)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:1.2rem;letter-spacing:-.01em}
+.logo .mark{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center}
+.logo .mark::after{content:"";width:10px;height:10px;border-radius:50%;border:3px solid var(--accent-ink)}
+.logo small{font-family:var(--font);font-weight:500;font-size:.8rem;color:var(--muted)}
+.top .acts{display:flex;gap:8px}
+.ibtn{min-width:48px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:inline-grid;place-items:center;font-weight:700}
+.ibtn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-block:18px 24px;-webkit-overflow-scrolling:touch}
+.view{display:flex;flex-direction:column;gap:16px}
+.sec{font-size:1rem;font-weight:700;margin-top:6px}
+
+/* generic */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.btn{min-height:52px;border-radius:14px;padding:0 18px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:center}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.soft{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.btn.help{background:var(--danger);color:var(--danger-ink);border-color:transparent;min-height:60px;font-size:1.1rem}
+.btn.ghost{background:transparent}
+.btn.block{width:100%}
+.btn.sm{min-height:44px;padding:0 14px;font-size:.92rem}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>.btn{flex:1 1 0}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:.8rem;font-weight:700;background:var(--surface-2);color:var(--muted)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.acc{background:var(--accent-soft);color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);padding:0 14px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+.chip[aria-pressed="true"]::before{content:"✓"}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface-2);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:700;color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0 / .12)}
+
+/* home */
+.hello h1{font-family:var(--display);font-size:1.9rem;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.plan{gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;background:var(--surface-2);border-radius:14px;padding:10px 14px}
+.field span{font-size:.78rem;color:var(--muted);font-weight:500}
+.field input,.field select{border:0;background:transparent;font-size:1.05rem;font-weight:700;padding:2px 0;min-height:32px;width:100%;outline-offset:4px}
+.ft{position:relative;display:flex;flex-direction:column;gap:8px}
+.swap{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.applied{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px dashed var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:12px;padding:10px 14px;min-height:48px;font-weight:700;font-size:.92rem;text-align:left}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{min-height:92px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:14px;font-weight:700;text-align:left}
+.tile svg{color:var(--accent);width:1.6em;height:1.6em}
+
+.route{border-radius:var(--r);border:1px solid var(--line);background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+.route.best{border:2px solid var(--accent)}
+.route .time{font-family:var(--display);font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.route .time small{font-family:var(--font);font-size:.85rem;font-weight:500;color:var(--muted);margin-left:8px}
+.legs{display:flex;gap:3px;height:28px;border-radius:8px;overflow:hidden}
+.leg{display:grid;place-items:center;color:var(--leg-ink);font-size:.75rem;font-weight:700;min-width:44px}
+.leg.tra{background:var(--tra)}.leg.hsr{background:var(--hsr)}.leg.mrt{background:var(--mrt)}
+.notes{display:flex;flex-direction:column;gap:4px;font-size:.9rem;padding:0;margin:0;list-style:none}
+.notes li{display:flex;gap:8px;align-items:flex-start}
+.notes li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-top:.6em}
+.notes li.w::before{background:var(--warn)}
+.why{display:flex;flex-wrap:wrap;gap:6px}
+
+/* journey */
+.now{background:var(--accent);color:var(--accent-ink);border:0}
+.now .eyebrow{color:inherit;opacity:.8}
+.now h2{font-family:var(--display);font-size:1.7rem;line-height:1.2}
+.now .cd{font-family:var(--mono);font-size:2.2rem;font-weight:500;line-height:1}
+.now .btn{border:0}
+.now .btn.on{background:var(--accent-ink);color:var(--accent)}
+.now .btn.off{background:transparent;color:inherit;border:1.5px solid currentColor}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.steps li{display:grid;grid-template-columns:28px 1fr;gap:12px;position:relative;padding-bottom:16px}
+.steps li::after{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.steps .dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-family:var(--mono);font-size:.75rem;color:var(--muted);position:relative;z-index:1}
+.steps .done .dot{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.steps .cur .dot{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 5px var(--accent-soft)}
+.steps .done::after{background:var(--ok)}
+.steps b{display:block}
+.steps .cur b{color:var(--accent)}
+.steps small{color:var(--muted);font-size:.85rem}
+.alert{border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--warn-soft);border:1px solid var(--warn)}
+.alert h3{display:flex;gap:8px;align-items:center;font-size:1rem;color:var(--warn)}
+.plat{display:flex;align-items:center;gap:14px;font-family:var(--display);font-weight:700}
+.plat span{font-size:2rem}
+.plat s{color:var(--muted);text-decoration-thickness:3px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.92rem}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:700}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* AR */
+.ar{position:relative;height:min(56vh,440px);min-height:300px;border-radius:22px;overflow:hidden;background:radial-gradient(120% 70% at 50% 30%,#1C2A42,var(--ar-bg));color:var(--ar-ink);isolation:isolate}
+.ar video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.ar.cam{background:transparent}
+.ar.cam .wall,.ar.cam .light{display:none}
+.wall{position:absolute;top:0;bottom:42%;width:28%;background:linear-gradient(90deg,#16233A,#0F1828)}
+.wall.l{left:0;clip-path:polygon(0 0,100% 30%,100% 100%,0 130%)}
+.wall.r{right:0;clip-path:polygon(0 30%,100% 0,100% 130%,0 100%);background:linear-gradient(270deg,#16233A,#0F1828)}
+.light{position:absolute;left:30%;right:30%;top:14%;height:6px;border-radius:6px;background:#8FB4FF;opacity:.35;filter:blur(2px)}
+.floor{position:absolute;left:-60%;right:-60%;bottom:-6%;height:64%;transform:perspective(260px) rotateX(64deg);transform-origin:50% 100%;
+  background:repeating-linear-gradient(0deg,transparent 0 46px,rgb(120 170 255 / .2) 46px 48px),repeating-linear-gradient(90deg,transparent 0 70px,rgb(120 170 255 / .12) 70px 72px);animation:flow 1.4s linear infinite}
+.lane{position:absolute;left:calc(50% - 46px);width:92px;top:0;bottom:0;background:repeating-linear-gradient(0deg,rgb(77 141 255 / .75) 0 22px,transparent 22px 48px);animation:flow 1.4s linear infinite;box-shadow:0 0 40px rgb(77 141 255 / .5)}
+@keyframes flow{to{background-position:0 48px,0 0}}
+.arrow{position:absolute;left:50%;bottom:40%;width:132px;height:132px;margin-left:-66px;transform:perspective(320px) rotateX(48deg) rotate(var(--rot,0deg));transition:transform .5s;filter:drop-shadow(0 0 18px var(--ar-glow));animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -10px}}
+.arrow svg{width:100%;height:100%}
+.ar .tag{position:absolute;right:14px;top:62px;background:rgb(10 15 24 / .66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgb(255 255 255 / .18);border-radius:12px;padding:8px 12px;font-size:.85rem;display:flex;align-items:center;gap:8px}
+.vps{position:absolute;left:14px;top:14px;background:rgb(10 15 24 / .66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgb(255 255 255 / .18);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.vps i{width:8px;height:8px;border-radius:50%;background:#43D695;box-shadow:0 0 0 4px rgb(67 214 149 / .25)}
+.ar.lost .vps i{background:#FF9F63;box-shadow:0 0 0 4px rgb(255 159 99 / .25)}
+.ar.lost .arrow,.ar.lost .lane{display:none}
+.instr{position:absolute;left:12px;right:12px;bottom:12px;background:rgb(10 15 24 / .78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgb(255 255 255 / .16);border-radius:16px;padding:12px 14px}
+.instr h2{font-family:var(--display);font-size:1.6rem;line-height:1.2}
+.instr .eyebrow{color:#9FB3D1}
+.scanbox{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:rgb(10 15 24 / .5)}
+.ar.unloc .scanbox{display:flex}
+.ar.unloc .arrow,.ar.unloc .lane,.ar.unloc .instr,.ar.unloc .tag{display:none}
+.ar.unloc .vps i{background:#9AA6B8;box-shadow:none}
+.ar.scanning .vps i{background:#FFC94D;box-shadow:0 0 0 4px rgb(255 201 77 / .25)}
+.reticle{width:140px;height:140px;position:relative;margin-bottom:6px;--c:#CFE0FF;background:
+  linear-gradient(var(--c),var(--c)) 0 0/26px 3px,linear-gradient(var(--c),var(--c)) 0 0/3px 26px,
+  linear-gradient(var(--c),var(--c)) 100% 0/26px 3px,linear-gradient(var(--c),var(--c)) 100% 0/3px 26px,
+  linear-gradient(var(--c),var(--c)) 0 100%/26px 3px,linear-gradient(var(--c),var(--c)) 0 100%/3px 26px,
+  linear-gradient(var(--c),var(--c)) 100% 100%/26px 3px,linear-gradient(var(--c),var(--c)) 100% 100%/3px 26px;background-repeat:no-repeat}
+.ar.scanning .reticle::after{content:"";position:absolute;left:8px;right:8px;height:2px;background:#4D8DFF;box-shadow:0 0 14px #4D8DFF;animation:scanl 1.4s ease-in-out infinite alternate}
+@keyframes scanl{from{top:8px}to{top:calc(100% - 10px)}}
+.scanbar{width:min(240px,80%);height:6px;border-radius:6px;background:rgb(255 255 255 / .18);overflow:hidden}
+.scanbar i{display:block;height:100%;width:0;background:#4D8DFF;transition:width .25s}
+.lostbox{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:10px;padding:24px;background:rgb(10 15 24 / .72)}
+.ar.lost .lostbox{display:flex}
+.ar.lost .instr{display:none}
+.lostbox .btn{border:0}
+.map{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:8px}
+.map svg{width:100%;height:auto;display:block}
+.map text{fill:var(--muted);font-size:9px;font-family:var(--font)}
+.map .room{fill:var(--surface-2);stroke:var(--line)}
+.map .poi{fill:var(--accent-soft);stroke:var(--accent)}
+.map .path{fill:none;stroke:var(--accent);stroke-width:4;stroke-dasharray:8 6;stroke-linecap:round;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.map .me{fill:var(--accent)}
+.map .me-r{fill:var(--accent);opacity:.25}
+.tsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tsteps li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.tsteps li.cur{border:2px solid var(--accent);background:var(--accent-soft)}
+.tsteps li.past{opacity:.55}
+.tsteps .n{font-family:var(--mono);font-size:.8rem;color:var(--muted);width:2.2em}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tg{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
+.tg[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+
+/* service */
+.prog{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.prog li{display:flex;flex-direction:column;gap:6px;font-size:.78rem;color:var(--muted);text-align:center}
+.prog li::before{content:"";height:6px;border-radius:6px;background:var(--line)}
+.prog li.on{color:var(--ink);font-weight:700}
+.prog li.on::before{background:var(--accent)}
+.eta{display:flex;align-items:baseline;gap:8px}
+.eta b{font-family:var(--mono);font-size:2.6rem;font-weight:500;line-height:1}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:.95rem;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+.msg.them{align-self:flex-start;background:var(--surface-2);border-bottom-left-radius:4px}
+.msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:.8rem;padding:2px}
+.msg .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.compose{display:flex;gap:8px}
+.compose input{flex:1;min-width:0;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);padding:0 14px}
+.commcard{background:var(--ink);color:var(--bg);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.commcard .big{font-size:1.6rem;font-weight:900;line-height:1.35}
+.commcard textarea{background:transparent;border:1px dashed color-mix(in srgb,var(--bg) 40%,transparent);border-radius:12px;color:inherit;font-size:1.6rem;font-weight:900;line-height:1.35;padding:8px;resize:vertical;min-height:120px}
+.stt{border-left:4px solid var(--accent);padding:6px 0 6px 14px;font-size:1.25rem;font-weight:700;min-height:2.5em}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--surface-2)}
+.check input{width:24px;height:24px;flex:none;accent-color:var(--accent);margin-top:2px}
+
+/* bottom */
+.bottom{flex:none;background:var(--surface);border-top:1px solid var(--line)}
+.asst{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:10px 0 2px;border-radius:16px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--ink);padding:0 8px 0 14px;text-align:left}
+.asst .t{flex:1;min-width:0}
+.asst b{display:block;font-size:.95rem;color:var(--accent)}
+.asst small{color:var(--muted);font-size:.8rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asst .mic{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+nav.tabs{display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs button{min-height:58px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.78rem;font-weight:700;color:var(--muted)}
+nav.tabs button[aria-current="page"]{color:var(--accent)}
+nav.tabs button[aria-current="page"] svg{stroke-width:2.6}
+
+/* toast */
+#toast{position:absolute;left:12px;right:12px;top:72px;z-index:20;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 12px 30px rgb(0 0 0 / .3);transition:opacity .25s,translate .25s}
+#toast.hide{opacity:0;translate:0 -12px;pointer-events:none}
+#toast .k{font-family:var(--mono);font-size:.7rem;opacity:.7;letter-spacing:.06em}
+#toast b{display:block}
+#toast .x{margin-left:auto;background:transparent;border:0;color:inherit;min-width:40px;min-height:40px}
+#toast .act{margin-top:8px;background:var(--bg);color:var(--ink);border:0;border-radius:10px;min-height:40px;padding:0 12px;font-weight:700}
+
+/* dialogs */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:480px;max-height:90vh;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(4 8 16 / .55)}
+dialog[open]{display:flex;flex-direction:column}
+.dh{display:flex;align-items:center;justify-content:space-between;padding-block:14px;border-bottom:1px solid var(--line);flex:none}
+.dh h2{font-size:1.15rem}
+.db{overflow-y:auto;padding-block:16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}
+#assist .db{gap:12px}
+#assist .log{display:flex;flex-direction:column;gap:8px;min-height:180px}
+.listening{display:flex;align-items:center;gap:10px;color:var(--accent);font-weight:700}
+.wave{display:flex;gap:3px;align-items:center;height:20px}
+.wave i{width:4px;border-radius:2px;background:var(--accent);animation:wv .9s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}
+@keyframes wv{0%,100%{height:5px}50%{height:20px}}
+#show{margin:0;max-width:none;width:100%;height:100%;max-height:none;border-radius:0;background:#000;color:#FFF46B}
+#show .wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:32px max(24px,env(safe-area-inset-left,0px))}
+#show p{font-size:2.3rem;font-weight:900;line-height:1.3}
+#show .btn{background:#FFF46B;color:#000;border:0}
+.vibs{display:flex;flex-direction:column;gap:8px}
+.vibs button{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--surface);padding:0 14px;font-weight:700}
+.vibs .pat{font-family:var(--mono);color:var(--accent);letter-spacing:2px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.sw input{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s;margin:0}
+.sw input::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:var(--surface);transition:left .2s;box-shadow:0 1px 3px rgb(0 0 0 / .25)}
+.sw input:checked{background:var(--accent)}
+.sw input:checked::after{left:23px}
+.sysd{display:flex;flex-wrap:wrap;gap:6px}
+
+body.simple .adv{display:none!important}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-trip" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-svc" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-6z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></symbol>
+  <symbol id="i-elev" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 9l3-3 3 3M9 15l3 3 3-3"/></symbol>
+  <symbol id="i-wc" viewBox="0 0 24 24"><circle cx="10" cy="4.5" r="1.8"/><path d="M10 7v6h6l2 5M10 10h5"/><path d="M7 11.5a5 5 0 1 0 7 5.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9a4 4 0 0 1 0 6"/></symbol>
+  <symbol id="i-vib" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 20V4M7 4L4 7M7 4l3 3M17 4v16M17 20l-3-3M17 20l3-3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-ar" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M12 7l4 8h-8z"/></symbol>
+</svg>
+
+<div id="app">
+  <header class="top gut">
+    <div class="logo"><span class="mark" aria-hidden="true"></span><span>RailCare <small>自在行</small></span></div>
+    <div class="acts">
+      <button class="ibtn" id="bigBtn" aria-pressed="false" aria-label="大字體">Aa</button>
+      <button class="ibtn" data-open="settings" aria-label="我的無障礙需求與偏好"><svg class="i"><use href="#i-sliders"/></svg></button>
+    </div>
+  </header>
+
+  <div id="toast" class="hide" role="status" aria-live="polite"></div>
+
+  <main id="main" class="gut">
+    <!-- HOME -->
+    <section class="view" id="v-home" aria-label="首頁">
+      <div class="hello">
+        <p class="eyebrow">台鐵 × 高鐵 × 捷運</p>
+        <h1>今天想去哪裡？</h1>
+      </div>
+      <form class="card plan" id="planForm">
+        <div class="ft">
+          <label class="field"><span>出發地</span><input id="from" value="目前位置・台鐵台南站" autocomplete="off"></label>
+          <label class="field"><span>目的地</span><input id="to" value="台大醫院" placeholder="輸入車站或目的地" autocomplete="off"></label>
+          <button type="button" class="swap" id="swapBtn" aria-label="交換出發地與目的地"><svg class="i"><use href="#i-swap"/></svg></button>
+        </div>
+        <label class="field"><span>出發時間</span>
+          <select id="when"><option>現在出發</option><option>今天 13:00</option><option>明天 09:00 前抵達</option></select>
+        </label>
+        <button type="button" class="applied" data-open="settings">
+          <span>已套用我的無障礙需求・<b id="needCount">3</b> 項</span><span aria-hidden="true">調整 ›</span>
+        </button>
+        <button class="btn primary block" type="submit">搜尋推薦路線</button>
+      </form>
+
+      <div id="results" class="view" hidden></div>
+
+      <h2 class="sec adv">快速服務</h2>
+      <div class="quick adv">
+        <button class="tile" data-go="nav"><svg class="i"><use href="#i-ar"/></svg>站內導航</button>
+        <button class="tile" data-go="svc" data-svc="book"><svg class="i"><use href="#i-svc"/></svg>預約站務服務</button>
+        <button class="tile" data-go="nav" data-dest="wc"><svg class="i"><use href="#i-wc"/></svg>無障礙設施</button>
+        <button class="tile" data-go="svc" data-svc="comm"><svg class="i"><use href="#i-card"/></svg>溝通卡</button>
+      </div>
+      <button class="btn help block" data-go="svc" data-svc="live"><svg class="i"><use href="#i-help"/></svg>我現在需要協助</button>
+      <p class="fine">介面示意：班次、時間、等待時間與服務狀態皆為模擬資料。</p>
+    </section>
+
+    <!-- TRIP -->
+    <section class="view" id="v-trip" aria-label="我的旅程" hidden>
+      <div class="card now">
+        <div style="display:flex;justify-content:space-between;align-items:center"><p class="eyebrow">目前任務</p><span class="eyebrow" id="tripLeg">STEP 2/6</span></div>
+        <h2 id="taskTitle">前往第 2 月台</h2>
+        <p id="taskSub">搭乘 3 號電梯，至輪椅候車區</p>
+        <div><p class="eyebrow" id="cdLabel">列車出發倒數</p><p class="cd" id="cd">12:00</p></div>
+        <div class="row">
+          <button class="btn on" data-go="nav">開啟站內導航</button>
+          <button class="btn off" id="nextStep">完成，下一步</button>
+        </div>
+      </div>
+      <div id="alerts" class="view"></div>
+      <h2 class="sec">旅程進度</h2>
+      <ol class="steps" id="steps"></ol>
+      <div class="card adv">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3>站務服務已確認</h3><span class="pill ok"><svg class="i"><use href="#i-check"/></svg>已接單</span></div>
+        <dl class="kv"><dt>預約時間</dt><dd class="mono">10:10</dd><dt>會合地點</dt><dd>第 2 月台電梯旁</dd><dt>轉乘交接</dt><dd>已通知高鐵台北站服務台</dd></dl>
+      </div>
+      <h2 class="sec adv">模擬旅程事件</h2>
+      <div class="sim adv">
+        <button class="btn sm" data-sim="elev">電梯停用</button>
+        <button class="btn sm" data-sim="plat">月台變更</button>
+        <button class="btn sm" data-sim="delay">列車誤點</button>
+        <button class="btn sm" data-sim="arrive">即將到站</button>
+      </div>
+    </section>
+
+    <!-- NAV -->
+    <section class="view" id="v-nav" aria-label="站內導航" hidden>
+      <div class="seg" role="tablist" aria-label="導航顯示方式">
+        <button role="tab" data-nview="ar" aria-selected="true">AR</button>
+        <button role="tab" data-nview="map" aria-selected="false">平面圖</button>
+        <button role="tab" data-nview="text" aria-selected="false">文字</button>
+      </div>
+
+      <div class="ar unloc" id="ar">
+        <video id="cam" playsinline muted hidden></video>
+        <div class="wall l"></div><div class="wall r"></div><div class="light"></div>
+        <div class="floor"><div class="lane"></div></div>
+        <div class="arrow" id="arrow" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 6 88 52H64v42H36V52H12z" fill="#4D8DFF" stroke="#CFE0FF" stroke-width="3" stroke-linejoin="round"/></svg></div>
+        <div class="vps"><i></i><span id="vpsTxt">尚未定位</span></div>
+        <div class="tag" id="arTag"><svg class="i"><use href="#i-elev"/></svg><span>3 號電梯 <span class="mono">20 m</span></span></div>
+        <div class="instr" aria-live="polite">
+          <p class="eyebrow" id="navIdx">STEP 1 / 5</p>
+          <h2 id="navTitle">直走 20 公尺</h2>
+          <p id="navSub">前往 3 號電梯，搭乘至 B2 月台</p>
+        </div>
+        <div class="scanbox" aria-live="polite">
+          <div class="reticle" aria-hidden="true"></div>
+          <p class="eyebrow" id="scanK" style="color:#9FB3D1">VPS 視覺定位</p>
+          <h2 id="scanT" style="font-size:1.35rem">先確認您的位置</h2>
+          <p id="scanS" style="opacity:.85">開啟鏡頭，慢慢左右轉動手機，掃描周圍環境</p>
+          <div class="scanbar" id="scanbar" hidden><i id="scanfill"></i></div>
+          <button class="btn primary" id="scanBtn"><svg class="i"><use href="#i-cam"/></svg>開啟鏡頭開始定位</button>
+        </div>
+        <div class="lostbox" role="alert">
+          <p class="eyebrow" style="color:#FFB38A">定位不穩定</p>
+          <h2 style="font-size:1.4rem">已暫停方向指引，請先停下</h2>
+          <p style="opacity:.85">為避免錯誤指引，系統不會在定位不確定時顯示箭頭。</p>
+          <button class="btn primary" id="relocBtn">重新掃描定位</button>
+          <button class="btn" id="toTextBtn">改用文字指引</button>
+          <button class="btn help" data-go="svc" data-svc="live">需要協助</button>
+        </div>
+      </div>
+
+      <div class="map" id="mapBox" hidden>
+        <svg viewBox="0 0 320 210" role="img" aria-label="B1 大廳平面圖，路線從目前位置到 3 號電梯">
+          <rect class="room" x="6" y="6" width="308" height="198" rx="12"/>
+          <rect class="room" x="20" y="20" width="90" height="50" rx="6"/><text x="34" y="49">售票・服務台</text>
+          <rect class="room" x="210" y="20" width="94" height="50" rx="6"/><text x="226" y="49">無障礙廁所</text>
+          <rect class="poi" x="252" y="140" width="52" height="50" rx="6"/><text x="262" y="169">3號電梯</text>
+          <rect class="room" x="20" y="140" width="110" height="50" rx="6"/><text x="44" y="169">寬閘門 ×2</text>
+          <text x="140" y="110">B1 大廳</text>
+          <polyline class="path" points="60,110 200,110 278,110 278,140"/>
+          <circle class="me-r" cx="60" cy="110" r="14"/><circle class="me" cx="60" cy="110" r="6"/>
+          <text x="40" y="96">目前位置</text>
+        </svg>
+      </div>
+      <ol class="tsteps" id="navList" hidden></ol>
+
+      <div class="toggles" aria-label="導航回饋">
+        <button class="tg" id="voiceTg" aria-pressed="false"><svg class="i"><use href="#i-vol"/></svg>語音指引</button>
+        <button class="tg" id="vibTg" aria-pressed="true"><svg class="i"><use href="#i-vib"/></svg>震動提示</button>
+      </div>
+
+      <h2 class="sec">快速前往</h2>
+      <div class="chips" id="dests">
+        <button class="chip" data-dest="platform" aria-pressed="true">第 2 月台</button>
+        <button class="chip" data-dest="elev" aria-pressed="false">最近電梯</button>
+        <button class="chip" data-dest="wc" aria-pressed="false">無障礙廁所</button>
+        <button class="chip" data-dest="desk" aria-pressed="false">服務台</button>
+        <button class="chip" data-dest="exit" aria-pressed="false">無障礙出口</button>
+      </div>
+
+      <button class="btn help block" data-go="svc" data-svc="live"><svg class="i"><use href="#i-help"/></svg>需要協助</button>
+      <p class="fine">VPS 定位不等於障礙物偵測。定位失敗時停止方向指引，改用文字或人工協助。</p>
+      <p class="fine mono" id="rcStat"></p>
+    </section>
+
+    <!-- SERVICE -->
+    <section class="view" id="v-svc" aria-label="站務服務" hidden>
+      <div class="seg" role="tablist" aria-label="站務服務">
+        <button role="tab" data-sp="book" aria-selected="true">我的預約</button>
+        <button role="tab" data-sp="live" aria-selected="false">即時協助</button>
+        <button role="tab" data-sp="comm" aria-selected="false">溝通</button>
+      </div>
+
+      <div class="view" id="sp-book">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="pill ok"><svg class="i"><use href="#i-check"/></svg>預約已確認</span><span class="mono muted">#RC-1024</span></div>
+          <h3 style="font-size:1.25rem">乘車導引服務</h3>
+          <dl class="kv"><dt>日期時間</dt><dd class="mono">今日 10:10</dd><dt>車站</dt><dd>台鐵台南站</dd><dt>會合地點</dt><dd>第 2 月台電梯旁</dd><dt>協助項目</dt><dd>前往月台、上車協助</dd></dl>
+          <ol class="prog" id="bookProg"><li class="on">預約成功</li><li class="on">站務已接單</li><li>人員前往中</li><li>服務完成</li></ol>
+          <button class="btn soft" data-go="nav" data-dest="platform"><svg class="i"><use href="#i-pin"/></svg>導航至會合地點</button>
+        </div>
+        <div class="card adv">
+          <h3>跨站服務交接</h3>
+          <ul class="notes">
+            <li>沙崙站 10:42 到站：已通知站務於第 3 車門接應</li>
+            <li>高鐵台南站 → 台北站：第 7 車輪椅席，台北站服務台接應</li>
+            <li>台北車站轉乘捷運：交接至捷運詢問處</li>
+          </ul>
+          <p class="fine">各站人員已收到您的需求，不必重複說明。</p>
+        </div>
+        <button class="btn block" id="newBook">新增服務預約</button>
+        <form class="card" id="bookForm" hidden>
+          <label class="field"><span>車站</span><select id="bkSt"><option>高鐵台北站</option><option>台北捷運台大醫院站</option><option>桃園捷運 A18 高鐵桃園站</option></select></label>
+          <label class="field"><span>時間</span><input id="bkTime" type="time" value="12:05"></label>
+          <div class="chips" id="bkNeeds">
+            <button type="button" class="chip" aria-pressed="true">上下車協助</button>
+            <button type="button" class="chip" aria-pressed="false">輪椅借用</button>
+            <button type="button" class="chip" aria-pressed="false">視障引導</button>
+            <button type="button" class="chip" aria-pressed="false">溝通協助</button>
+          </div>
+          <button class="btn primary" type="submit">送出預約</button>
+        </form>
+      </div>
+
+      <div class="view" id="sp-live" hidden>
+        <div class="card" id="liveForm">
+          <h3>需要什麼協助？</h3>
+          <div class="chips" id="liveNeeds">
+            <button class="chip" aria-pressed="true">前往月台</button>
+            <button class="chip" aria-pressed="false">上下車</button>
+            <button class="chip" aria-pressed="false">輪椅協助</button>
+            <button class="chip" aria-pressed="false">尋路</button>
+            <button class="chip" aria-pressed="false">溝通協助</button>
+          </div>
+          <label class="check"><input type="checkbox" id="shareLoc" checked><span><b>分享目前位置</b><br><span class="fine">B1 大廳・服務台附近（VPS 定位），只傳給本站站務人員</span></span></label>
+          <label class="check"><input type="checkbox" id="shareNeed" checked><span><b>分享我的無障礙需求</b><br><span class="fine" id="shareNeedTxt">避免樓梯、優先使用電梯、上下車需要協助</span></span></label>
+          <button class="btn help" id="sendHelp">送出求助</button>
+          <p class="fine">網路不穩時：請按月台服務鈴，或前往最近的服務台。</p>
+        </div>
+        <div class="card" id="liveStatus" hidden>
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="pill acc" id="liveState">站務人員前往中</span><span class="mono muted">B1・服務台附近</span></div>
+          <div><p class="eyebrow">預估等待時間（示意）</p><div class="eta"><b id="eta">3:00</b><span class="muted">分鐘</span></div></div>
+          <ol class="prog" id="liveProg"><li class="on">已送出</li><li>已接單</li><li>前往中</li><li>已抵達</li></ol>
+          <div class="chat" id="liveChat" aria-live="polite"></div>
+          <form class="compose" id="liveCompose"><input id="liveIn" placeholder="輸入文字給站務人員" aria-label="輸入文字給站務人員"><button class="ibtn" aria-label="送出"><svg class="i"><use href="#i-send"/></svg></button></form>
+          <button class="btn ghost" id="cancelHelp">取消服務</button>
+        </div>
+      </div>
+
+      <div class="view" id="sp-comm" hidden>
+        <div class="commcard">
+          <p class="eyebrow" style="color:inherit;opacity:.7">請向站務人員出示此畫面</p>
+          <textarea id="commTxt" aria-label="溝通卡內容">您好，我需要協助前往第 2 月台。請使用文字與我溝通，謝謝。</textarea>
+        </div>
+        <div class="row">
+          <button class="btn" id="commSpeak"><svg class="i"><use href="#i-vol"/></svg>播放語音</button>
+          <button class="btn primary" id="commShow">全螢幕出示</button>
+        </div>
+        <div class="card">
+          <p class="eyebrow">站務人員說話 → 即時文字</p>
+          <p class="stt" id="stt" aria-live="polite">（等待對方說話）</p>
+          <button class="btn sm soft" id="sttDemo"><svg class="i"><use href="#i-mic"/></svg>模擬聆聽站務人員</button>
+          <p class="eyebrow">快速回覆</p>
+          <div class="chips" id="quickReplies">
+            <button class="chip">謝謝</button><button class="chip">請再說一次</button><button class="chip">可以帶我過去嗎？</button><button class="chip">請用文字溝通</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bottom">
+    <div class="gut">
+      <button class="asst" id="asstBtn">
+        <span class="t"><b>AI 旅運助理</b><small>點一下說出需求，例如「帶我去最近的電梯」</small></span>
+        <span class="mic" aria-hidden="true"><svg class="i"><use href="#i-mic"/></svg></span>
+      </button>
+    </div>
+    <nav class="tabs" aria-label="主選單">
+      <button data-go="home" aria-current="page"><svg class="i"><use href="#i-home"/></svg>首頁</button>
+      <button data-go="trip"><svg class="i"><use href="#i-trip"/></svg>旅程</button>
+      <button data-go="nav"><svg class="i"><use href="#i-nav"/></svg>導航</button>
+      <button data-go="svc"><svg class="i"><use href="#i-svc"/></svg>服務</button>
+    </nav>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<dialog id="settings" aria-labelledby="setT">
+  <div class="dh gut"><h2 id="setT">我的無障礙需求</h2><button class="ibtn" data-close aria-label="關閉"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db gut">
+    <p class="muted">依需求勾選，而不是選擇障礙類別。會套用到路線規劃、導航與通知。</p>
+    <div class="chips" id="needs"></div>
+    <p class="fine" id="needSum"></p>
+    <h3>我希望如何操作</h3>
+    <div class="chips" id="inMode"><button class="chip" aria-pressed="true">觸控</button><button class="chip" aria-pressed="true">語音</button><button class="chip" aria-pressed="false">文字輸入</button><button class="chip" aria-pressed="false">輔助裝置</button></div>
+    <h3>我希望如何接收資訊</h3>
+    <div class="chips" id="outMode"><button class="chip" aria-pressed="true" data-o="text">文字</button><button class="chip" aria-pressed="false" data-o="voice">語音</button><button class="chip" aria-pressed="true" data-o="vib">震動</button><button class="chip" aria-pressed="true" data-o="ar">AR 視覺</button></div>
+    <label class="sw"><span><b>簡易操作模式</b><br><span class="fine">每次只顯示目前任務與下一步</span></span><input type="checkbox" id="simpleSw"></label>
+    <label class="sw"><span><b>大字體</b></span><input type="checkbox" id="bigSw"></label>
+    <h3>震動提醒樣式</h3>
+    <div class="vibs" id="vibs"></div>
+    <p class="fine">iPhone 瀏覽器不支援網頁震動，會改以畫面提示示意。</p>
+    <h3>跟隨手機輔助設定</h3>
+    <div class="sysd" id="sysd"></div>
+  </div>
+</dialog>
+
+<!-- ASSISTANT -->
+<dialog id="assist" aria-labelledby="asT">
+  <div class="dh gut"><h2 id="asT">AI 旅運助理</h2><button class="ibtn" data-close aria-label="關閉"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db gut">
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="listening" id="listening" hidden><span class="wave"><i></i><i></i><i></i><i></i></span><span id="heard">聆聽中…</span></div>
+    <div class="chips" id="examples">
+      <button class="chip">幫我找不用走樓梯的路線</button>
+      <button class="chip">帶我去最近的電梯</button>
+      <button class="chip">我還有多久要下車？</button>
+      <button class="chip">我的預約成功了嗎？</button>
+      <button class="chip">剛才廣播說什麼？</button>
+      <button class="chip">我需要站務人員幫忙</button>
+    </div>
+    <form class="compose" id="askForm">
+      <button type="button" class="ibtn" id="micBtn" aria-label="語音輸入" style="background:var(--accent);color:var(--accent-ink);border:0"><svg class="i"><use href="#i-mic"/></svg></button>
+      <input id="ask" placeholder="打字或按麥克風說話" aria-label="輸入需求">
+      <button class="ibtn" aria-label="送出"><svg class="i"><use href="#i-send"/></svg></button>
+    </form>
+    <p class="fine">導航方向、班次與緊急指示皆由系統服務提供，不由 AI 生成；預約與位置分享會先請您確認。</p>
+  </div>
+</dialog>
+
+<dialog id="show" aria-label="溝通卡全螢幕">
+  <div class="wrap"><p id="showTxt"></p><button class="btn" data-close>關閉</button></div>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const S = { step: 1, navI: 0, dest: 'platform', nview: 'ar', voice: false, vib: true, lastNav: '', lastNotice: '目前沒有與您旅程相關的廣播。' };
+
+/* ---------- data ---------- */
+const NEEDS = ['避免樓梯','優先使用電梯','減少步行距離','預留較長轉乘時間','需要語音導航','需要震動提醒','大字體與高對比','避開擁擠路線','上下車需要協助'];
+const needOn = new Set(['避免樓梯','優先使用電梯','上下車需要協助']);
+const ROUTES = [
+  { tag:'最適合您', best:true, dep:'10:20', arr:'12:25', min:125, fare:'NT$ 1,476', legs:[['tra','台鐵',22],['hsr','高鐵',65],['mrt','捷運',8]], tr:2,
+    notes:['全程無階梯，每次轉乘皆有電梯','預留 18 分鐘無障礙轉乘時間','高鐵第 7 車輪椅席尚有空位','可申請三站站務導引與交接'],
+    why:['電梯可用','步行 380 m','樓層移動 4 次','站務可協助'] },
+  { tag:'最少轉乘', dep:'10:35', arr:'13:50', min:195, fare:'NT$ 760', legs:[['tra','台鐵',180],['mrt','捷運',8]], tr:1,
+    notes:['步行距離較短','全程無階梯'] },
+  { tag:'最省費用', dep:'10:10', arr:'14:30', min:260, fare:'NT$ 590', legs:[['tra','台鐵',245],['mrt','捷運',8]], tr:1,
+    notes:['乘車時間較長'], warn:['新竹站 2 號電梯維修中，需繞行 6 分鐘'] }
+];
+const TRIP = [
+  { t:'抵達台鐵台南站', d:'09:58 已進站', task:'已抵達車站', sub:'前往閘門', cd:null },
+  { t:'前往第 2 月台', d:'搭 3 號電梯・輪椅候車區', task:'前往第 2 月台', sub:'搭乘 3 號電梯，至輪椅候車區', cd:['列車出發倒數',720] },
+  { t:'搭乘台鐵沙崙線', d:'10:20 → 10:42 沙崙站・第 3 車', task:'搭乘台鐵沙崙線', sub:'第 3 車門・沙崙站站務已收到通知', cd:['抵達沙崙倒數',1320] },
+  { t:'轉乘高鐵', d:'高鐵台南站 11:00 → 台北 12:05・第 7 車', task:'轉乘高鐵', sub:'已預留 18 分鐘，跟著導航走無障礙通道', cd:['高鐵出發倒數',1080] },
+  { t:'轉乘捷運淡水信義線', d:'台北車站 → 台大醫院・1 站', task:'轉乘捷運', sub:'台北站服務台人員將陪同至捷運詢問處', cd:['捷運預計到站',240] },
+  { t:'抵達台大醫院站', d:'2 號出口有電梯', task:'抵達目的地', sub:'導航至 2 號出口（電梯）', cd:null }
+];
+const DESTS = {
+  platform:[['straight','直走 20 公尺','前往 3 號電梯，搭乘至 B2 月台','3 號電梯','20 m'],['right','右轉','電梯門在您的右手邊','3 號電梯','3 m'],['elev','搭乘電梯至 B2','按下 B2，月台層出電梯','電梯內','B2'],['left','左轉直走 15 公尺','沿導盲磚前往輪椅候車區','輪椅候車區','15 m'],['arrive','已抵達第 2 月台','站務人員 10:10 在電梯旁與您會合','會合點','0 m']],
+  elev:[['straight','直走 12 公尺','最近的電梯在前方左側','1 號電梯','12 m'],['left','左轉','電梯運作正常','1 號電梯','2 m'],['arrive','已抵達 1 號電梯','可前往 1F 與 B2','1 號電梯','0 m']],
+  wc:[['right','右轉直走 18 公尺','無障礙廁所目前空閒','無障礙廁所','18 m'],['arrive','已抵達無障礙廁所','門口有服務鈴','無障礙廁所','0 m']],
+  desk:[['left','左轉直走 10 公尺','服務台在您左前方','服務台','10 m'],['arrive','已抵達服務台','站務人員在櫃台內','服務台','0 m']],
+  exit:[['straight','直走 30 公尺','經寬閘門出站','寬閘門','30 m'],['elev','搭乘電梯至 1F','出口電梯','電梯','1F'],['arrive','已抵達無障礙出口','出口外為計程車與復康巴士候車處','出口','0 m']]
+};
+const ROT = { straight:0, forward:0, 'slight-right':45, right:90, 'back-right':135, back:180, uturn:180, 'back-left':-135, left:-90, 'slight-left':-45 };
+const VIB = { arrive:['即將到站',[120,90,120],'•• 短短'], transfer:['轉乘提醒',[120,90,120,90,120],'••• 短短短'], turn:['方向變更',[450,120,120],'━ • 長短'], urgent:['重要緊急通知',[700,200,700,200,700],'━━━ 長長長'] };
+
+/* ---------- feedback ---------- */
+function speak(t, force){
+  if (!(S.voice || force) || !('speechSynthesis' in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; u.rate = 1; speechSynthesis.speak(u); } catch(e){}
+}
+function buzz(p){
+  if (!S.vib) return '';
+  try { if (navigator.vibrate && navigator.vibrate(p)) return ''; } catch(e){}
+  return '（震動示意）';
+}
+let toastT;
+function toast(kind, title, body, act, pat){
+  const el = $('#toast'), v = pat ? buzz(pat) : '';
+  el.innerHTML = '';
+  const k = document.createElement('div'); k.style.flex = '1';
+  k.innerHTML = '<div class="k"></div><b></b><div class="bd"></div>';
+  k.querySelector('.k').textContent = kind + (v ? ' ' + v : '');
+  k.querySelector('b').textContent = title;
+  k.querySelector('.bd').textContent = body || '';
+  if (act){ const b = document.createElement('button'); b.className = 'act'; b.textContent = act[0]; b.onclick = () => { hideToast(); act[1](); }; k.append(b); }
+  const x = document.createElement('button'); x.className = 'x'; x.setAttribute('aria-label','關閉通知'); x.innerHTML = '<svg class="i"><use href="#i-x"/></svg>'; x.onclick = hideToast;
+  el.append(k, x); el.classList.remove('hide');
+  speak(title + '。' + (body || ''));
+  clearTimeout(toastT); toastT = setTimeout(hideToast, act ? 9000 : 5000);
+}
+function hideToast(){ $('#toast').classList.add('hide'); }
+
+/* ---------- tabs ---------- */
+function go(tab, opt = {}){
+  ['home','trip','nav','svc'].forEach(t => $('#v-' + t).hidden = t !== tab);
+  $$('nav.tabs button').forEach(b => b.dataset.go === tab ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  if (opt.dest) setDest(opt.dest);
+  if (opt.svc) svcPanel(opt.svc);
+  $('#main').scrollTop = 0;
+  if (tab === 'nav') announceNav();
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g){ go(g.dataset.go, { dest: g.dataset.dest, svc: g.dataset.svc }); $$('dialog[open]').forEach(d => d.close()); }
+  const o = e.target.closest('[data-open]'); if (o) $('#' + o.dataset.open).showModal();
+  const c = e.target.closest('[data-close]'); if (c) c.closest('dialog').close();
+});
+$$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+function chipToggle(container, single){
+  container.addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    if (single) container.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c));
+    else c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true');
+  });
+}
+
+/* ---------- home ---------- */
+function renderNeeds(){
+  $('#needs').innerHTML = '';
+  NEEDS.forEach(n => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = n; b.setAttribute('aria-pressed', needOn.has(n));
+    b.onclick = () => { needOn.has(n) ? needOn.delete(n) : needOn.add(n); renderNeeds(); }; $('#needs').append(b); });
+  $('#needCount').textContent = needOn.size;
+  $('#needSum').textContent = `已選擇 ${needOn.size} 項需求，將套用至乘車規劃與導航。`;
+  $('#shareNeedTxt').textContent = [...needOn].join('、') || '未設定';
+}
+function renderRoutes(){
+  const r = $('#results'); r.innerHTML = '';
+  const h = document.createElement('div');
+  h.innerHTML = '<p class="eyebrow">推薦乘車方案</p><h2 style="font-family:var(--display);font-size:1.4rem"></h2><p class="fine">依您的需求綜合評分：電梯／坡道、步行距離、樓層移動、電梯狀態、輪椅席位、站務協助。</p>';
+  h.querySelector('h2').textContent = `${$('#from').value.replace('目前位置・','')} → ${$('#to').value || '台大醫院'}`;
+  r.append(h);
+  ROUTES.forEach(x => {
+    const b = document.createElement('button'); b.className = 'route' + (x.best ? ' best' : '');
+    const tot = x.legs.reduce((a, l) => a + l[2], 0);
+    b.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pill ${x.best ? 'acc' : ''}">${x.tag}</span><span class="mono muted">${x.fare}</span></div>
+      <div class="time">${x.dep} – ${x.arr}<small>${x.min} 分・轉乘 ${x.tr} 次</small></div>
+      <div class="legs">${x.legs.map(l => `<span class="leg ${l[0]}" style="flex:${Math.max(l[2], 18)}">${l[1]}</span>`).join('')}</div>
+      <ul class="notes">${x.notes.map(n => `<li>${n}</li>`).join('')}${(x.warn || []).map(n => `<li class="w">${n}</li>`).join('')}</ul>
+      ${x.why ? `<div class="why">${x.why.map(w => `<span class="pill ok">${w}</span>`).join('')}</div>` : ''}
+      ${x.best ? '<span class="btn primary block">選擇此行程</span>' : ''}`;
+    b.onclick = () => { S.step = 1; renderTrip(); go('trip'); toast('旅程已建立', '已開始旅程模式', '站務導引預約 10:10・第 2 月台電梯旁', null, VIB.arrive[1]); };
+    r.append(b);
+  });
+  r.hidden = false;
+}
+$('#planForm').addEventListener('submit', e => { e.preventDefault(); renderRoutes(); setTimeout(() => $('#results').scrollIntoView({ behavior: 'smooth' }), 50); });
+$('#swapBtn').onclick = () => { const a = $('#from').value, b = $('#to').value; $('#from').value = b; $('#to').value = a; };
+
+/* ---------- trip ---------- */
+let cdLeft = 720, cdTimer;
+function renderTrip(){
+  const cur = TRIP[S.step];
+  $('#tripLeg').textContent = `STEP ${S.step + 1}/${TRIP.length}`;
+  $('#taskTitle').textContent = cur.task; $('#taskSub').textContent = cur.sub;
+  $('#cd').parentElement.hidden = !cur.cd;
+  if (cur.cd){ $('#cdLabel').textContent = cur.cd[0]; cdLeft = cur.cd[1]; tick(); }
+  $('#nextStep').textContent = S.step === TRIP.length - 1 ? '重新開始示範' : '完成，下一步';
+  $('#steps').innerHTML = TRIP.map((s, i) => `<li class="${i < S.step ? 'done' : i === S.step ? 'cur' : ''}"><span class="dot">${i < S.step ? '✓' : i + 1}</span><span><b>${s.t}</b><small>${i < S.step ? '已完成' : i === S.step ? '進行中・' + s.d : s.d}</small></span></li>`).join('');
+}
+function tick(){ const m = Math.floor(cdLeft / 60), s = cdLeft % 60; $('#cd').textContent = `${m}:${String(s).padStart(2,'0')}`; }
+cdTimer = setInterval(() => { if (cdLeft > 0){ cdLeft--; tick(); } }, 1000);
+$('#nextStep').onclick = () => {
+  S.step = (S.step + 1) % TRIP.length; renderTrip();
+  const c = TRIP[S.step];
+  if (S.step === 3 || S.step === 4) toast(VIB.transfer[0], c.task, c.sub, ['開啟導航', () => go('nav')], VIB.transfer[1]);
+  else if (S.step === 5) toast('旅程完成', '已抵達台大醫院站', '2 號出口有電梯。祝您一切順利！', null, VIB.arrive[1]);
+  else toast('下一步', c.task, c.sub, null, VIB.arrive[1]);
+};
+const SIMS = {
+  elev(){ S.lastNotice = '台南站 3 號電梯暫停服務，已改走 1 號電梯，增加約 5 分鐘。';
+    addAlert('車站設施異常', '原定使用的 3 號電梯目前暫停服務。已找到替代路徑，預計增加 5 分鐘移動時間。', '查看替代路線', () => go('nav', { dest:'elev' }));
+    toast('緊急通知', '3 號電梯暫停服務', '已為您改走 1 號電梯', ['查看替代路線', () => go('nav', { dest:'elev' })], VIB.urgent[1]); },
+  plat(){ S.lastNotice = '台鐵站務通知：沙崙線列車改由 3B 月台發車。';
+    const a = addAlert('月台變更・14:32 台鐵站務通知', '', '導航至新月台', () => go('nav', { dest:'platform' }));
+    a.querySelector('.bd').innerHTML = '<div class="plat"><s>2A</s><span aria-hidden="true">→</span><span>3B</span></div><p>系統已依月台變更更新您的無障礙路線。</p>';
+    toast('月台變更', '原 2A 月台改為 3B', '已更新無障礙路線', ['導航至新月台', () => go('nav', { dest:'platform' })], VIB.turn[1]); },
+  delay(){ S.lastNotice = '沙崙線列車誤點 8 分鐘，仍可銜接 11:00 高鐵。';
+    addAlert('列車誤點 8 分鐘', '仍可銜接 11:00 高鐵（轉乘緩衝剩 10 分鐘）。若再延誤，將推薦 11:20 班次並通知站務改時。', '查看替代班次', () => { go('home'); renderRoutes(); });
+    toast('班次異動', '列車誤點 8 分鐘', '仍可銜接高鐵', null, VIB.turn[1]); },
+  arrive(){ toast(VIB.arrive[0], '下一站：沙崙', '請準備下車・站務人員在第 3 車門等候', null, VIB.arrive[1]); }
+};
+function addAlert(title, body, actLabel, act){
+  const a = document.createElement('div'); a.className = 'alert'; a.setAttribute('role','alert');
+  a.innerHTML = '<h3><svg class="i"><use href="#i-alert"/></svg><span></span></h3><div class="bd"></div>';
+  a.querySelector('span').textContent = title; a.querySelector('.bd').textContent = body;
+  const row = document.createElement('div'); row.className = 'row';
+  const b = document.createElement('button'); b.className = 'btn sm primary'; b.textContent = actLabel; b.onclick = act;
+  const x = document.createElement('button'); x.className = 'btn sm'; x.textContent = '知道了'; x.onclick = () => a.remove();
+  row.append(b, x); a.append(row); $('#alerts').prepend(a); return a;
+}
+$$('[data-sim]').forEach(b => b.onclick = () => SIMS[b.dataset.sim]());
+
+/* ---------- nav ----------
+   Directions appear only after VPS localization (camera scan). After that they come from the
+   remote panel (manual or auto mode); the destination chips just set the first instruction. */
+S.loc = false; S.pending = null; S.hist = [];
+function setDest(d){
+  S.dest = d; S.hist = [];
+  $$('#dests .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.dest === d));
+  $('#navIdx').textContent = '目的地・' + $(`#dests [data-dest="${d}"]`).textContent;
+  const s = DESTS[d][0]; showStep(s[0], s[1], s[2], s[3], s[4]);
+}
+const ICONS = {
+  arrow: '<svg viewBox="0 0 100 100"><path d="M50 6 88 52H64v42H36V52H12z" fill="#4D8DFF" stroke="#CFE0FF" stroke-width="3" stroke-linejoin="round"/></svg>',
+  arrive: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#43D695" stroke="#D7F7E8" stroke-width="3"/><path d="M30 52l13 13 27-30" fill="none" stroke="#06231A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  stop: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#FF6176" stroke="#FFE0E5" stroke-width="3"/><path d="M28 50h44" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>',
+  elev: d => `<svg viewBox="0 0 100 100"><rect x="14" y="10" width="72" height="80" rx="10" fill="#4D8DFF" stroke="#CFE0FF" stroke-width="3"/><path d="${d === 'up' ? 'M32 60l18-18 18 18' : d === 'down' ? 'M32 42l18 18 18-18' : 'M36 40l14-14 14 14M36 60l14 14 14-14'}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+// dir: forward/straight, slight-left, left, back-left, back/uturn, back-right, right, slight-right, elev/up/down, arrive, stop.
+// deg (number) overrides the angle. live: count the distance down at about 1 m/s, as a real VPS would while you walk.
+function showStep(dir, title, sub, tag, dist, deg, live){
+  const ang = deg != null ? Number(deg) : ROT[dir];
+  $('#navTitle').textContent = title || ''; $('#navSub').textContent = sub || '';
+  const sp = $('#arTag').querySelector('span'); sp.textContent = (tag || '') + ' ';
+  const m = document.createElement('span'); m.className = 'mono'; m.textContent = dist || ''; sp.append(m);
+  $('#arTag').hidden = !tag && !dist;
+  const icon = dir === 'arrive' || dir === 'stop' ? ICONS[dir] : ['elev','up','down'].includes(dir) ? ICONS.elev(dir) : ICONS.arrow;
+  $('#arrow').style.setProperty('--rot', (icon === ICONS.arrow ? ang || 0 : 0) + 'deg');
+  $('#arrow').innerHTML = icon;
+  S.lastNav = (title || '') + '。' + (sub || '');
+  clearInterval(S.distT);
+  const n = live && /^(\d+)\s*m$/.exec(dist || '');
+  if (n){ let left = +n[1]; S.distT = setInterval(() => { left = Math.max(0, left - 1); m.textContent = left + ' m'; if (!left) clearInterval(S.distT); }, 1000); }
+  S.hist = [...S.hist, [title || '', sub || '']].slice(-8); renderHist();
+}
+function renderHist(){
+  $('#navList').innerHTML = '';
+  S.hist.forEach(([t, s], i, a) => {
+    const li = document.createElement('li'); li.className = i === a.length - 1 ? 'cur' : 'past';
+    li.innerHTML = '<span class="n"></span><span><b></b><br><span class="fine"></span></span>';
+    li.querySelector('.n').textContent = String(i + 1).padStart(2, '0');
+    li.querySelector('b').textContent = t; li.querySelector('.fine').textContent = s;
+    $('#navList').append(li);
+  });
+}
+function applyDir(m){
+  showStep(m.dir || 'forward', m.title, m.sub, m.tag, m.dist, m.deg, m.live);
+  if (m.step) $('#navIdx').textContent = m.step;
+  buzz(m.dir === 'arrive' ? VIB.arrive[1] : m.dir === 'stop' ? VIB.urgent[1] : VIB.turn[1]);
+  speak(S.lastNav);
+}
+function announceNav(){ if (S.loc) speak(S.lastNav); }
+$('#dests').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c){ setDest(c.dataset.dest); announceNav(); } });
+function setNView(v){
+  S.nview = v;
+  $$('[data-nview]').forEach(b => b.setAttribute('aria-selected', b.dataset.nview === v));
+  $('#ar').hidden = v !== 'ar'; $('#mapBox').hidden = v !== 'map'; $('#navList').hidden = v !== 'text';
+}
+$$('[data-nview]').forEach(b => b.onclick = () => setNView(b.dataset.nview));
+$('#voiceTg').onclick = () => { S.voice = !S.voice; $('#voiceTg').setAttribute('aria-pressed', S.voice); syncOut(); announceNav(); };
+$('#vibTg').onclick = () => { S.vib = !S.vib; $('#vibTg').setAttribute('aria-pressed', S.vib); syncOut(); if (S.vib) buzz([80]); };
+
+/* VPS scan: camera on, wait a random 5-10 s, then for the picture to go from moving to still,
+   then 3 s "定位中" before showing directions. Without a camera it runs the same timing as a mock. */
+const MOTION_T = 6; // ponytail: mean pixel change (0-255) between frames that counts as moving; tune on real phones
+const fcv = document.createElement('canvas'); fcv.width = 32; fcv.height = 24;
+const fcx = fcv.getContext('2d', { willReadFrequently: true });
+let stream, scanning = false, prevF = null;
+function frameDiff(v){
+  if (!v.videoWidth) return null;
+  fcx.drawImage(v, 0, 0, 32, 24);
+  const d = fcx.getImageData(0, 0, 32, 24).data, g = new Float32Array(768);
+  let s = 0;
+  for (let i = 0; i < 768; i++){ g[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3; if (prevF) s += Math.abs(g[i] - prevF[i]); }
+  const had = prevF; prevF = g; return had ? s / 768 : null;
+}
+async function openCam(){
+  if (stream) return true;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    const v = $('#cam'); v.srcObject = stream; v.hidden = false; await v.play(); $('#ar').classList.add('cam'); return true;
+  } catch(e){ stream = null; return false; }
+}
+function scanUI(k, t, s, p){ $('#scanK').textContent = k; $('#scanT').textContent = t; $('#scanS').textContent = s; if (p != null) $('#scanfill').style.width = p + '%'; }
+async function startScan(){
+  if (scanning) return; scanning = true; S.loc = false; clearInterval(S.distT);
+  const ar = $('#ar'); ar.classList.remove('lost'); ar.classList.add('unloc', 'scanning'); setNView('ar');
+  $('#scanBtn').hidden = true; $('#scanbar').hidden = false; $('#vpsTxt').textContent = '掃描中…';
+  const cam = await openCam();
+  if (!cam) toast('相機', '無法開啟鏡頭', '改用模擬掃描示範定位流程');
+  const T = 5000 + Math.random() * 5000, t0 = Date.now();
+  let moved = 0, stillSince = 0; prevF = null;
+  await new Promise(done => {
+    const iv = setInterval(() => {
+      const el = Date.now() - t0, pct = Math.min(90, el / T * 90);
+      if (cam){
+        const d = frameDiff($('#cam'));
+        if (d != null){ if (d > MOTION_T){ moved++; stillSince = 0; } else if (!stillSince) stillSince = Date.now(); }
+        const still = stillSince && Date.now() - stillSince > 800;
+        if (moved < 3) scanUI('VPS 視覺定位', '請慢慢轉動手機', '左右掃過周圍的牆面、指標與出入口', pct);
+        else if (!still) scanUI('VPS 視覺定位', '掃描中…', '偵測到畫面移動，正在比對場景特徵', pct);
+        else scanUI('VPS 視覺定位', '請保持不動', '正在鎖定您的位置', pct);
+        if ((el >= T && moved >= 3 && still) || el > 10000){ clearInterval(iv); done(); }
+      } else {
+        scanUI('VPS 視覺定位・模擬', el < T / 2 ? '掃描中…' : '比對場景特徵…', '示範模式：未使用鏡頭', pct);
+        if (el >= T){ clearInterval(iv); done(); }
+      }
+    }, 200);
+  });
+  scanUI('VPS 視覺定位', '定位中…', '請保持不動', 96); $('#vpsTxt').textContent = '定位中…';
+  await new Promise(r => setTimeout(r, 3000));
+  scanning = false; S.loc = true;
+  ar.classList.remove('unloc', 'scanning');
+  $('#vpsTxt').textContent = 'VPS 已定位・B1 大廳';
+  if (S.pending){ const p = S.pending; S.pending = null; applyDir(p); } else { setDest(S.dest); announceNav(); }
+  toast('VPS 定位完成', '您在 B1 大廳・服務台附近', S.lastNav, null, VIB.arrive[1]);
+}
+function vpsLost(){
+  if (!S.loc) return;
+  S.loc = false; clearInterval(S.distT);
+  $('#ar').classList.add('lost'); $('#vpsTxt').textContent = '定位不穩定';
+  buzz(VIB.urgent[1]); speak('定位不穩定，已暫停方向指引，請先停下。');
+}
+$('#scanBtn').onclick = startScan;
+$('#relocBtn').onclick = startScan;
+$('#toTextBtn').onclick = () => setNView('text');
+
+/* ---------- service ---------- */
+function svcPanel(p){
+  $$('[data-sp]').forEach(b => b.setAttribute('aria-selected', b.dataset.sp === p));
+  ['book','live','comm'].forEach(x => $('#sp-' + x).hidden = x !== p);
+}
+$$('[data-sp]').forEach(b => b.onclick = () => svcPanel(b.dataset.sp));
+chipToggle($('#liveNeeds')); chipToggle($('#bkNeeds'));
+$('#newBook').onclick = () => { $('#bookForm').hidden = !$('#bookForm').hidden; };
+$('#bookForm').addEventListener('submit', e => { e.preventDefault(); $('#bookForm').hidden = true;
+  toast('預約', '已送出服務預約', `${$('#bkSt').value} ${$('#bkTime').value}・等待站務接單（示意）`, null, VIB.arrive[1]); });
+let etaT, etaLeft;
+function chat(box, who, text, acts){
+  const m = document.createElement('div'); m.className = 'msg ' + who; m.textContent = text;
+  if (acts){ const r = document.createElement('div'); r.className = 'acts'; acts.forEach(([l, f, cls]) => { const b = document.createElement('button'); b.className = 'btn sm ' + (cls || ''); b.textContent = l; b.onclick = () => { r.remove(); f(); }; r.append(b); }); m.append(r); }
+  box.append(m); box.scrollTop = box.scrollHeight; (box.closest('.db') || box).scrollTop = 1e6; return m;
+}
+function sendHelp(){
+  const needs = $$('#liveNeeds .chip[aria-pressed="true"]').map(c => c.textContent);
+  $('#liveForm').hidden = true; $('#liveStatus').hidden = false; $('#liveChat').innerHTML = '';
+  chat($('#liveChat'), 'sys', '已送出：' + (needs.join('、') || '一般協助') + ($('#shareLoc').checked ? '・已分享位置' : '・未分享位置'));
+  const prog = $$('#liveProg li'); prog.forEach((l, i) => l.classList.toggle('on', i === 0));
+  $('#liveState').textContent = '等待接單';
+  etaLeft = 180; const show = () => $('#eta').textContent = `${Math.floor(etaLeft / 60)}:${String(etaLeft % 60).padStart(2,'0')}`; show();
+  clearInterval(etaT); etaT = setInterval(() => { if (etaLeft > 0){ etaLeft--; show(); } }, 1000);
+  setTimeout(() => { prog[1].classList.add('on'); $('#liveState').textContent = '站務已接單'; chat($('#liveChat'), 'them', '站務 陳先生：收到，我是台南站站務，馬上過去找您。'); buzz(VIB.arrive[1]); }, 1800);
+  setTimeout(() => { prog[2].classList.add('on'); $('#liveState').textContent = '站務人員前往中'; }, 3600);
+  setTimeout(() => { chat($('#liveChat'), 'them', '我從月台層下來，大約 3 分鐘到，請在服務台旁等我。'); }, 6000);
+  toast('即時協助', '求助已送出', '站務人員將依您的位置前往', null, VIB.arrive[1]);
+}
+$('#sendHelp').onclick = sendHelp;
+$('#cancelHelp').onclick = () => { clearInterval(etaT); $('#liveStatus').hidden = true; $('#liveForm').hidden = false; toast('即時協助', '已取消服務', ''); };
+$('#liveCompose').addEventListener('submit', e => { e.preventDefault(); const v = $('#liveIn').value.trim(); if (!v) return; chat($('#liveChat'), 'me', v); $('#liveIn').value = '';
+  setTimeout(() => chat($('#liveChat'), 'them', '好的，了解。'), 1200); });
+$('#commSpeak').onclick = () => speak($('#commTxt').value, true);
+$('#commShow').onclick = () => { $('#showTxt').textContent = $('#commTxt').value; $('#show').showModal(); };
+const STT = ['您的列車改到第三月台，','請搭乘前方的電梯，','我帶您過去。'];
+$('#sttDemo').onclick = () => { const el = $('#stt'); el.textContent = ''; STT.forEach((p, i) => setTimeout(() => { el.textContent += p; if (i === STT.length - 1) buzz([80]); }, 700 * (i + 1))); };
+$('#quickReplies').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c){ $('#commTxt').value = c.textContent; speak(c.textContent, true); } });
+
+/* ---------- assistant ---------- */
+const log = $('#log');
+function bot(text, acts){ chat(log, 'them', text, acts); speak(text); }
+function answer(q){
+  const has = (...w) => w.some(x => q.includes(x));
+  if (has('樓梯','無階梯','路線','怎麼去','想去','我要去','搭車')){
+    bot('我會為您搜尋全程無階梯的乘車路線。找到 3 個方案，最適合您的是 10:20 出發、12:25 抵達，轉乘 2 次，每次轉乘都有電梯。', [['查看推薦路線', () => { $('#assist').close(); go('home'); renderRoutes(); $('#results').scrollIntoView(); }, 'primary']]);
+  } else if (has('電梯')){
+    bot('最近的電梯在您前方 12 公尺左側，運作正常。要開始導航嗎？', [['開始導航', () => { $('#assist').close(); go('nav', { dest:'elev' }); }, 'primary']]);
+  } else if (has('廁所')){
+    bot('無障礙廁所在右前方 18 公尺，目前空閒。', [['開始導航', () => { $('#assist').close(); go('nav', { dest:'wc' }); }, 'primary']]);
+  } else if (has('月台')){
+    bot('依您的行程，要前往第 2 月台，需搭 3 號電梯。', [['開始導航', () => { $('#assist').close(); go('nav', { dest:'platform' }); }, 'primary']]);
+  } else if (has('出口','出站')){
+    bot('無障礙出口需經寬閘門，再搭電梯到 1F。', [['開始導航', () => { $('#assist').close(); go('nav', { dest:'exit' }); }, 'primary']]);
+  } else if (has('在哪','位置')){
+    bot('您在台鐵台南站 B1 大廳，靠近服務台（VPS 定位）。');
+  } else if (has('多久','下車','到站','幾點')){
+    const c = TRIP[S.step]; bot(`目前任務是「${c.task}」。${c.cd ? c.cd[0].replace('倒數','') + '還有約 ' + Math.ceil(cdLeft / 60) + ' 分鐘。' : ''}到站前我會用震動和文字提醒您。`);
+  } else if (has('預約')){
+    bot('您的乘車導引服務已確認：今日 10:10，第 2 月台電梯旁會合，站務已接單。');
+  } else if (has('幫忙','協助','站務','救命','人員')){
+    bot('要為您呼叫站務人員嗎？會分享您目前的位置（B1 服務台附近）和協助需求。', [
+      ['確認呼叫', () => { $('#assist').close(); go('svc', { svc:'live' }); sendHelp(); }, 'help'],
+      ['先不要', () => bot('好的，需要時隨時告訴我。')]]);
+  } else if (has('廣播','通知','說什麼')){
+    bot(S.lastNotice);
+  } else if (has('再說','重複','剛剛')){
+    bot('上一個導航指示：' + S.lastNav);
+  } else {
+    bot('我可以幫您規劃路線、站內導航、查詢預約或呼叫站務人員。試試看：「帶我去最近的電梯」。');
+  }
+}
+function ask(q){ q = q.trim(); if (!q) return; chat(log, 'me', q); setTimeout(() => answer(q), 450); }
+$('#asstBtn').onclick = () => { if (!log.children.length) chat(log, 'them', '您好，我是旅運助理。我知道您的行程與無障礙需求，可以直接告訴我想做什麼。'); $('#assist').showModal(); };
+$('#examples').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) ask(c.textContent); });
+$('#askForm').addEventListener('submit', e => { e.preventDefault(); ask($('#ask').value); $('#ask').value = ''; });
+const DEMO_SAY = ['我明天想去台大醫院，我不方便走樓梯','帶我去最近的電梯','我還有多久要下車？','我需要站務人員幫忙'];
+let sayI = 0;
+function fakeListen(){
+  const t = DEMO_SAY[sayI++ % DEMO_SAY.length]; $('#listening').hidden = false; $('#heard').textContent = '聆聽中…（示範語音）';
+  let i = 0; const iv = setInterval(() => { i += 2; $('#heard').textContent = t.slice(0, i); if (i >= t.length){ clearInterval(iv); setTimeout(() => { $('#listening').hidden = true; ask(t); }, 400); } }, 90);
+}
+$('#micBtn').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return fakeListen();
+  try {
+    const r = new SR(); r.lang = 'zh-TW'; r.interimResults = true; let got = false;
+    $('#listening').hidden = false; $('#heard').textContent = '聆聽中…';
+    r.onresult = e => { const t = [...e.results].map(x => x[0].transcript).join(''); $('#heard').textContent = t; if (e.results[e.results.length - 1].isFinal){ got = true; $('#listening').hidden = true; ask(t); } };
+    r.onerror = () => { $('#listening').hidden = true; if (!got) fakeListen(); };
+    r.onend = () => { if (!got) $('#listening').hidden = true; };
+    r.start();
+  } catch(e){ fakeListen(); }
+};
+
+/* ---------- settings ---------- */
+function syncOut(){
+  $$('#outMode .chip').forEach(c => { if (c.dataset.o === 'voice') c.setAttribute('aria-pressed', S.voice); if (c.dataset.o === 'vib') c.setAttribute('aria-pressed', S.vib); });
+}
+chipToggle($('#inMode'));
+$('#outMode').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const on = c.getAttribute('aria-pressed') !== 'true'; c.setAttribute('aria-pressed', on);
+  if (c.dataset.o === 'voice'){ S.voice = on; $('#voiceTg').setAttribute('aria-pressed', on); }
+  if (c.dataset.o === 'vib'){ S.vib = on; $('#vibTg').setAttribute('aria-pressed', on); }
+});
+function setBig(on){ document.documentElement.classList.toggle('xl', on); $('#bigBtn').setAttribute('aria-pressed', on); $('#bigSw').checked = on; }
+$('#bigBtn').onclick = () => setBig(!document.documentElement.classList.contains('xl'));
+$('#bigSw').onchange = e => setBig(e.target.checked);
+$('#simpleSw').onchange = e => document.body.classList.toggle('simple', e.target.checked);
+Object.values(VIB).forEach(([name, pat, label]) => {
+  const b = document.createElement('button'); b.innerHTML = '<span></span><span class="pat"></span>';
+  b.firstChild.textContent = name; b.lastChild.textContent = label;
+  b.onclick = () => { const was = S.vib; S.vib = true; const v = buzz(pat); S.vib = was; if (v) toast('震動示意', name, label); };
+  $('#vibs').append(b);
+});
+(() => {
+  const mq = q => window.matchMedia && matchMedia(q).matches;
+  const items = [['深色模式', mq('(prefers-color-scheme: dark)')], ['減少動態效果', mq('(prefers-reduced-motion: reduce)')], ['高對比', mq('(prefers-contrast: more)')], ['語音合成', 'speechSynthesis' in window], ['網頁震動', !!navigator.vibrate]];
+  $('#sysd').innerHTML = items.map(([n, v]) => `<span class="pill ${v ? 'ok' : ''}">${n}：${v ? '已偵測' : '未啟用'}</span>`).join('');
+})();
+
+/* ---------- boot ---------- */
+/* ---------- remote control ----------
+   Backend POSTs JSON to https://ntfy.sh/<channel>; the page listens over SSE.
+   Channel = ?ch=... in the URL, else the default below. Example:
+   curl -d '{"dir":"left","title":"左轉","sub":"電梯在左手邊","tag":"電梯","dist":"5 m"}' ntfy.sh/railcare-demo-q7m2x9
+   ponytail: public relay, anyone who knows the channel can push; move to your own SSE/WebSocket endpoint for real use. */
+const CH = new URLSearchParams(location.search).get('ch') || 'railcare-demo-q7m2x9';
+function remote(m){
+  if (m.tab) go(m.tab, { dest: m.dest, svc: m.svc });
+  else if (m.dest){ go('nav', { dest: m.dest }); }
+  if (m.vps === 'lost') vpsLost();
+  if (m.vps === 'ok' && !scanning && $('#ar').classList.contains('lost')){ $('#ar').classList.remove('lost'); S.loc = true; $('#vpsTxt').textContent = m.where || 'VPS 已定位・B1 大廳'; }
+  if (m.dir || m.deg != null || m.title){
+    if ($('#v-nav').hidden) go('nav');
+    if (S.loc) applyDir(m); else S.pending = m; // no arrows until VPS knows where you are
+  }
+  if (m.sim && SIMS[m.sim]) SIMS[m.sim]();
+  if (m.toast) toast(m.toast.kind || '通知', m.toast.title || '', m.toast.body || '', null, VIB.arrive[1]);
+}
+try {
+  $('#rcStat').textContent = CH;
+  const es = new EventSource(`https://ntfy.sh/${encodeURIComponent(CH)}/sse`);
+  es.onmessage = e => { try { const d = JSON.parse(e.data); if (d.event === 'message') remote(JSON.parse(d.message)); } catch(err){ console.warn('remote: bad message', err); } };
+} catch(e){ console.warn('remote: EventSource unavailable', e); }
+
+renderNeeds(); renderTrip(); setDest('platform');
+</script>

@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RailCare 遙控面板</title>
+<meta name="theme-color" content="#0057FF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Space+Grotesk:wght@700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one column, thumb-reachable direction pad first, details below. Same tokens as the app. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --surface-2:#EAEEF4; --ink:#0B1424; --muted:#526075; --line:#D6DDE7;
+  --accent:#0057FF; --accent-ink:#FFFFFF; --accent-soft:#E3ECFF;
+  --ok:#08744A; --ok-soft:#DCF2E7; --warn:#A63E07; --warn-soft:#FDEADB; --danger:#C3132C; --danger-ink:#FFFFFF;
+  --font:'Noto Sans TC',system-ui,-apple-system,'PingFang TC',sans-serif;
+  --display:'Space Grotesk','Noto Sans TC',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#070B12; --surface:#101725; --surface-2:#18212F; --ink:#EDF2F9; --muted:#9AA6B8; --line:#243045;
+  --accent:#5592FF; --accent-ink:#04101F; --accent-soft:#12223D;
+  --ok:#43D695; --ok-soft:#0C2A1D; --warn:#FF9F63; --warn-soft:#2E1A0D; --danger:#FF6176; --danger-ink:#1A0408; color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-family:var(--display);font-weight:700;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.logo .mark{width:26px;height:26px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
+.logo .mark::after{content:"";width:8px;height:8px;border-radius:50%;border:3px solid var(--accent-ink)}
+.ch{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 12px}
+.ch input{flex:1;min-width:0;border:0;background:transparent;font-family:var(--mono);font-size:.9rem;min-height:36px}
+.ch button{min-height:36px;border-radius:10px;border:0;background:var(--surface-2);padding:0 12px;font-weight:700;font-size:.85rem}
+.status{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);min-height:24px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+.status.ok i{background:var(--ok)} .status.err i{background:var(--danger)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button,.btn{min-height:76px;border-radius:16px;border:1px solid var(--line);background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:.85rem;transition:transform .08s}
+.pad button:active,.btn:active{transform:scale(.96)}
+.pad button.sent,.btn.sent{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.pad svg{width:34px;height:34px}
+.pad .mid{background:var(--danger);color:var(--danger-ink);border-color:transparent}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row.two{grid-template-columns:1fr 1fr}
+.row.four{grid-template-columns:repeat(4,1fr)}
+.btn{min-height:56px;font-size:.9rem}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.btn.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.field{display:flex;flex-direction:column;gap:4px;background:var(--surface-2);border-radius:12px;padding:8px 12px}
+.field span{font-size:.75rem;color:var(--muted)}
+.field input{border:0;background:transparent;font-weight:700;min-height:30px;width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);padding:0 12px;font-family:var(--mono);font-size:.85rem}
+.chips button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.deg{display:flex;align-items:center;gap:12px}
+.deg input[type=range]{flex:1;accent-color:var(--accent);height:40px}
+.deg output{font-family:var(--mono);min-width:4.5ch;text-align:right;font-weight:700}
+.dial{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:var(--accent)}
+.dial svg{width:26px;height:26px;transition:transform .15s}
+details summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+.log{font-family:var(--mono);font-size:.75rem;color:var(--muted);display:flex;flex-direction:column;gap:4px;max-height:140px;overflow-y:auto;overflow-wrap:anywhere}
+.log b{color:var(--ok);font-weight:500}
+.log .e{color:var(--danger)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:46px;border:0;border-radius:10px;background:transparent;font-weight:700;color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0 / .12)}
+.now{font-weight:700}
+.now .mono{font-family:var(--mono);color:var(--accent);font-weight:500}
+.route{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.route li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--surface-2);font-size:.9rem}
+.route li .n{font-family:var(--mono);font-size:.75rem;color:var(--muted);width:2ch}
+.route li.cur{background:var(--accent);color:var(--accent-ink)}
+.route li.cur .n{color:inherit}
+.route li.past{opacity:.5}
+.loop{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}
+.loop input{width:22px;height:22px;accent-color:var(--accent)}
+.hint{font-size:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="mark" aria-hidden="true"></span>遙控面板</div>
+    <a class="eyebrow" id="appLink" href="./" target="_blank" rel="noopener">開啟 App ↗</a>
+  </header>
+
+  <div class="ch">
+    <span class="eyebrow">頻道</span>
+    <input id="ch" aria-label="頻道名稱" autocomplete="off" spellcheck="false">
+    <button id="chSave">套用</button>
+  </div>
+  <p class="status" id="status" aria-live="polite"><i></i><span>尚未送出指令</span></p>
+
+  <div class="seg" role="tablist" aria-label="模式">
+    <button role="tab" data-mode="manual" aria-selected="true">手動</button>
+    <button role="tab" data-mode="auto" aria-selected="false">自動</button>
+  </div>
+
+  <section class="card" id="autoCard" aria-label="自動模式" hidden>
+    <p class="eyebrow">自動模式・模擬 VPS 依場景即時給出方向</p>
+    <button class="btn primary" id="autoBtn">開始自動導航</button>
+    <p class="now" id="autoNow">每次會隨機產生一條路徑，依距離估算步行時間後自動送出下一步。</p>
+    <ol class="route" id="autoList"></ol>
+    <label class="loop"><input type="checkbox" id="loop" checked>抵達後自動產生新路徑</label>
+    <p class="hint">手機要先完成 VPS 掃描定位才會出現箭頭；定位前送出的方向會在定位完成後顯示最新的一步。</p>
+  </section>
+
+  <section class="card manual" aria-label="方向">
+    <div class="pad" id="pad"></div>
+    <div class="row">
+      <button class="btn" data-dir="up">⬆ 電梯上樓</button>
+      <button class="btn" data-dir="down">⬇ 電梯下樓</button>
+      <button class="btn ok" data-dir="arrive">✓ 抵達</button>
+    </div>
+  </section>
+
+  <section class="card manual" aria-label="指示內容">
+    <p class="eyebrow">距離（附在方向後送出）</p>
+    <div class="chips" id="dists">
+      <button aria-pressed="false">3 m</button><button aria-pressed="true">5 m</button><button aria-pressed="false">10 m</button><button aria-pressed="false">20 m</button><button aria-pressed="false">50 m</button><button aria-pressed="false">不顯示</button>
+    </div>
+    <label class="field"><span>地標（右上角標籤，可留空）</span><input id="tag" value="3 號電梯"></label>
+    <label class="field"><span>說明文字（可留空）</span><input id="sub" placeholder="例如：電梯在左手邊"></label>
+    <label class="field"><span>自訂標題（留空則依方向自動產生）</span><input id="title" placeholder="例如：沿導盲磚直走"></label>
+  </section>
+
+  <section class="card manual" aria-label="自訂角度">
+    <p class="eyebrow">自訂角度</p>
+    <div class="deg">
+      <span class="dial" aria-hidden="true"><svg viewBox="0 0 24 24" id="dialArrow"><path d="M12 3l6 8h-4v10h-4V11H6z" fill="currentColor"/></svg></span>
+      <input type="range" id="deg" min="-180" max="180" step="15" value="30" aria-label="角度">
+      <output id="degOut">30°</output>
+    </div>
+    <button class="btn primary" id="sendDeg">送出角度</button>
+  </section>
+
+  <section class="card" aria-label="定位與事件">
+    <p class="eyebrow">VPS 定位</p>
+    <div class="row two">
+      <button class="btn warn" data-msg='{"vps":"lost"}'>模擬定位失敗</button>
+      <button class="btn ok" data-msg='{"vps":"ok"}'>恢復定位</button>
+    </div>
+    <p class="eyebrow">旅程事件</p>
+    <div class="row two">
+      <button class="btn" data-msg='{"sim":"elev"}'>電梯停用</button>
+      <button class="btn" data-msg='{"sim":"plat"}'>月台變更</button>
+      <button class="btn" data-msg='{"sim":"delay"}'>列車誤點</button>
+      <button class="btn" data-msg='{"sim":"arrive"}'>即將到站</button>
+    </div>
+    <p class="eyebrow">切換 App 頁面</p>
+    <div class="row four">
+      <button class="btn" data-msg='{"tab":"home"}'>首頁</button>
+      <button class="btn" data-msg='{"tab":"trip"}'>旅程</button>
+      <button class="btn" data-msg='{"tab":"nav"}'>導航</button>
+      <button class="btn" data-msg='{"tab":"svc"}'>服務</button>
+    </div>
+  </section>
+
+  <details class="card">
+    <summary>送出紀錄</summary>
+    <div class="log" id="log"></div>
+  </details>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const DEF = 'railcare-demo-q7m2x9';
+let ch = new URLSearchParams(location.search).get('ch');
+try { ch = ch || localStorage.getItem('rc-ch'); } catch(e){}
+ch = ch || DEF;
+$('#ch').value = ch;
+const syncLink = () => $('#appLink').href = './' + (ch === DEF ? '' : '?ch=' + encodeURIComponent(ch));
+syncLink();
+$('#chSave').onclick = () => {
+  ch = $('#ch').value.trim() || DEF; $('#ch').value = ch; syncLink();
+  try { localStorage.setItem('rc-ch', ch); } catch(e){}
+  setStatus('', '頻道已切換為 ' + ch);
+};
+
+// [dir, label, default title, svg rotation]
+const PAD = [
+  ['slight-left','左前','向左前方走',-45], ['forward','直走','直走',0], ['slight-right','右前','向右前方走',45],
+  ['left','左轉','左轉',-90], ['stop','停下','請停下',null], ['right','右轉','右轉',90],
+  ['back-left','左後','向左後方轉',-135], ['back','迴轉','請迴轉',180], ['back-right','右後','向右後方轉',135]
+];
+const TITLES = { up:'搭電梯上樓', down:'搭電梯下樓', arrive:'已抵達' };
+const ARROW = r => `<svg viewBox="0 0 24 24" style="transform:rotate(${r}deg)"><path d="M12 3l6 8h-4v10h-4V11H6z" fill="currentColor"/></svg>`;
+const STOP = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M7 12h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+PAD.forEach(([dir, label, title, r]) => {
+  const b = document.createElement('button'); b.dataset.dir = dir; b.dataset.title = title;
+  b.className = dir === 'stop' ? 'mid' : '';
+  b.innerHTML = (r === null ? STOP : ARROW(r)) + '<span></span>'; b.lastChild.textContent = label;
+  $('#pad').append(b);
+});
+
+$('#dists').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $$('#dists button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+const dist = () => { const t = $('#dists [aria-pressed="true"]').textContent; return t === '不顯示' ? '' : t; };
+
+function setStatus(cls, text){ const s = $('#status'); s.className = 'status ' + cls; s.lastChild.textContent = text; }
+function log(text, err){
+  const p = document.createElement('div'); if (err) p.className = 'e';
+  const t = document.createElement('b'); t.textContent = new Date().toLocaleTimeString('zh-TW', { hour12:false }) + ' ';
+  p.append(t, text); $('#log').prepend(p);
+}
+async function send(msg, btn){
+  try { navigator.vibrate && navigator.vibrate(15); } catch(e){}
+  const body = JSON.stringify(msg);
+  try {
+    const r = await fetch('https://ntfy.sh/' + encodeURIComponent(ch), { method:'POST', body });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    setStatus('ok', '已送出 ' + new Date().toLocaleTimeString('zh-TW', { hour12:false }) + '・' + (msg.title || Object.values(msg)[0]));
+    log(body);
+    if (btn){ btn.classList.add('sent'); setTimeout(() => btn.classList.remove('sent'), 500); }
+  } catch(e){
+    setStatus('err', '送出失敗，請檢查網路（' + e.message + '）'); log(body + ' ✗ ' + e.message, true);
+  }
+}
+function dirMsg(dir, title){
+  const d = dist(), sub = $('#sub').value.trim(), tag = $('#tag').value.trim(), custom = $('#title').value.trim();
+  const auto = dir === 'forward' && d ? `直走 ${d.replace(' m', ' 公尺')}` : title;
+  const m = { dir, title: custom || auto };
+  if (sub) m.sub = sub;
+  if (tag) m.tag = tag;
+  if (d && !['arrive','stop','up','down'].includes(dir)) m.dist = d;
+  return m;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-dir]');
+  if (b) return send(dirMsg(b.dataset.dir, b.dataset.title || TITLES[b.dataset.dir]), b);
+  const m = e.target.closest('[data-msg]');
+  if (m) send(JSON.parse(m.dataset.msg), m);
+});
+const showDeg = () => { $('#degOut').textContent = $('#deg').value + '°'; $('#dialArrow').style.transform = `rotate(${$('#deg').value}deg)`; };
+$('#deg').oninput = showDeg; showDeg();
+/* ---------- auto mode: random route, next step sent after the estimated walking time ---------- */
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const PLACES = ['第 2 月台', '3 號電梯', '無障礙廁所', '服務台', '無障礙出口', '輪椅候車區'];
+const TURNS = [['left','前方左轉'], ['right','前方右轉'], ['slight-left','向左前方'], ['slight-right','向右前方']];
+const NOTES = ['沿導盲磚前進', '通道寬敞，可直接通行', '注意前方人潮', '右側有休息座椅'];
+function genRoute(){
+  const dest = pick(PLACES), legs = rnd(2, 4), r = [];
+  for (let i = 0; i < legs; i++){
+    const d = rnd(4, 12), last = i === legs - 1;
+    // ms = metres at ~1 m/s (the app counts the distance down at the same rate) plus a short pause
+    r.push({ dir:'forward', title:`直走 ${d} 公尺`, sub: last ? `前往${dest}` : pick(NOTES), tag: last ? dest : '轉角', dist:`${d} m`, live:true, ms: d * 1000 + 800 });
+    if (last) break;
+    if (Math.random() < 0.2){ const up = Math.random() < 0.5;
+      r.push({ dir: up ? 'up' : 'down', title: up ? '搭電梯上樓' : '搭電梯下樓', sub:'電梯門開啟後直走出電梯', tag:'電梯', ms:7000 });
+    } else { const [dir, title] = pick(TURNS); r.push({ dir, title, sub: pick(NOTES), tag:'轉角', dist:'2 m', ms:3500 }); }
+  }
+  r.push({ dir:'arrive', title:`已抵達${dest}`, sub:'導航完成', tag:dest, ms:5000 });
+  r.forEach((s, i) => s.step = `自動導航 ${i + 1}/${r.length}`);
+  return r;
+}
+let auto = null;
+function autoStart(){ autoStop(); auto = { route: genRoute(), i: 0 }; autoNext(); }
+function autoStop(){ if (auto) clearTimeout(auto.timer); auto = null; renderAuto(); }
+function autoNext(){
+  if (!auto) return;
+  const s = auto.route[auto.i];
+  if (!s){ if ($('#loop').checked){ auto.i = -1; auto.timer = setTimeout(autoStart, 3000); auto.endAt = Date.now() + 3000; } else autoStop(); renderAuto(); return; }
+  const { ms, ...msg } = s;
+  send(msg);
+  auto.endAt = Date.now() + ms;
+  auto.timer = setTimeout(() => { auto.i++; autoNext(); }, ms);
+  renderAuto();
+}
+function renderAuto(){
+  $('#autoBtn').textContent = auto ? '停止自動導航' : '開始自動導航';
+  $('#autoBtn').className = 'btn ' + (auto ? 'warn' : 'primary');
+  const list = $('#autoList'); list.innerHTML = '';
+  if (!auto) return;
+  auto.route.forEach((s, i) => {
+    const li = document.createElement('li'); li.className = i === auto.i ? 'cur' : i < auto.i || auto.i < 0 ? 'past' : '';
+    li.innerHTML = '<span class="n"></span><span></span>'; li.firstChild.textContent = i + 1; li.lastChild.textContent = s.title;
+    list.append(li);
+  });
+  tickAuto();
+}
+function tickAuto(){
+  if (!auto) return;
+  const left = Math.max(0, (auto.endAt - Date.now()) / 1000).toFixed(1), s = auto.route[auto.i];
+  const now = $('#autoNow'); now.textContent = s ? `目前：${s.title}・下一步 ` : '已抵達，準備新路徑 ';
+  const m = document.createElement('span'); m.className = 'mono'; m.textContent = left + ' s'; now.append(m);
+}
+setInterval(tickAuto, 200);
+$('#autoBtn').onclick = () => auto ? autoStop() : autoStart();
+$$('[data-mode]').forEach(b => b.onclick = () => {
+  const a = b.dataset.mode === 'auto';
+  $$('[data-mode]').forEach(x => x.setAttribute('aria-selected', x === b));
+  $('#autoCard').hidden = !a; $$('.manual').forEach(x => x.hidden = a);
+  if (!a) autoStop();
+});
+
+$('#sendDeg').onclick = e => { const m = dirMsg('forward', `朝 ${$('#deg').value}° 方向前進`); m.deg = Number($('#deg').value); if (!$('#title').value.trim()) m.title = `朝 ${m.deg}° 方向前進`; send(m, e.currentTarget); };
+</script>
+</body>
+</html>
